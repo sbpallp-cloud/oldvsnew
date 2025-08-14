@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Old vs New Regime — Additional Deduction Calculator (India)</title>
+<style>
+  :root{
+    --bg:#f6f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--brand:#0ea5e9;--devbg:#e0f2fe;--discbg:#fff4e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:980px;margin:32px auto;padding:0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.05);padding:20px}
+  h1{font-size:22px;margin:0 0 6px;color:#0369a1}
+  p.note{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input[type="number"], select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:6px}
+  button{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:600;cursor:pointer}
+  .out{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:18px}
+  .pill{background:#f0f9ff;border:1px dashed #bae6fd;padding:12px 14px;border-radius:12px}
+  .pill h3{margin:0 0 6px;font-size:13px;color:#0369a1}
+  .pill .v{font-size:18px;font-weight:700}
+  .muted{color:var(--muted);font-size:12px}
+  .developer{margin-top:24px;background:var(--devbg);padding:10px 14px;border-radius:8px;font-size:13px;color:#0c4a6e}
+  .disclaimer{margin-top:8px;background:var(--discbg);padding:10px 14px;border-radius:8px;font-size:12px;color:#7c2d12;line-height:1.4}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Old vs New Regime — Additional Deduction Calculator</h1>
+      <p class="note">Compares tax payable under old and new income tax regimes, and determines the <b>additional deduction</b> required in the old regime to match the new regime's tax. Select the FY/AY to apply correct new regime slab rates and rebate. <br><b>Standard Deduction:</b> New regime ₹75,000 (salaried), Old regime ₹50,000 (salaried). If not salaried, no standard deduction in either regime. <b>Surcharge not considered</b>. Only other deductions allowed in the new regime are also considered in the old regime.</p>
+
+      <div class="grid">
+        <div>
+          <label>Financial Year / Assessment Year</label>
+          <select id="fy">
+            <option value="fy24">FY 2024-25 (AY 2025-26)</option>
+            <option value="fy25">FY 2025-26 (AY 2026-27)</option>
+          </select>
+        </div>
+        <div>
+          <label>Gross Total Income (₹)</label>
+          <input id="gross" type="number" min="0" step="1" placeholder="e.g., 1200000">
+        </div>
+        <div>
+          <label>Other deductions allowed in <b>New Regime</b> (₹)</label>
+          <input id="newOtherDed" type="number" min="0" step="1" value="0">
+        </div>
+        <div>
+          <label>Standard Deduction (New Regime)</label>
+          <input id="stdDed" type="number" min="0" step="1" value="75000">
+          <div class="chk"><input id="isSalaried" type="checkbox">
+            <label for="isSalaried" style="margin:0">Salaried? (Std. Ded.: New ₹75,000 | Old ₹50,000)</label>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <button id="calcBtn">Calculate</button>
+        <button id="resetBtn" style="background:#64748b">Reset</button>
+      </div>
+
+      <div class="out">
+        <div class="pill">
+          <h3>Taxable Income — New Regime</h3>
+          <div class="v" id="tiNew">—</div>
+          <div class="muted" id="newRebateNote"></div>
+        </div>
+        <div class="pill">
+          <h3>Tax Payable — New Regime (incl. cess)</h3>
+          <div class="v" id="taxNew">—</div>
+        </div>
+        <div class="pill">
+          <h3>Additional Deduction Needed — Old Regime</h3>
+          <div class="v" id="minDedOld">—</div>
+        </div>
+        <div class="pill">
+          <h3>Taxable Income — Old Regime</h3>
+          <div class="v" id="tiOld">—</div>
+        </div>
+        <div class="pill">
+          <h3>Tax Payable — Old Regime (incl. cess)</h3>
+          <div class="v" id="taxOld">—</div>
+        </div>
+      </div>
+      <div class="muted" id="sdNote" style="margin-top:6px"></div>
+    </div>
+  </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="developer">
+      Developed by CA. Anshu Agarwal with the help of AI (ChatGPT)
+    </div>
+    <div class="disclaimer">
+      <b>Disclaimer:</b> This tool is for educational purposes only. It applies the selected FY/AY new regime slab rates and rebate, includes 4% Health & Education Cess, and <u>excludes surcharge</u>, MAT/AMT, and special rates for certain incomes. Results depend on inputs and may vary due to rounding or law changes. Please verify with the Act/Rules and official utilities before filing.
+    </div>
+  </div>
+
+<script>
+(function(){
+  const fmt = n => isNaN(n) ? "—" : n.toLocaleString('en-IN',{maximumFractionDigits:0});
+
+  function taxOldBeforeCess(ti){
+    if (ti <= 0) return 0;
+    if (ti <= 500000) return 0;
+    let tax = 0;
+    if (ti > 250000){
+      const upto5 = Math.min(ti,500000) - 250000;
+      tax += Math.max(upto5,0) * 0.05;
+    }
+    if (ti > 500000){
+      const upto10 = Math.min(ti,1000000) - 500000;
+      tax += Math.max(upto10,0) * 0.20;
+    }
+    if (ti > 1000000){
+      tax += (ti - 1000000) * 0.30;
+    }
+    return tax;
+  }
+
+  function taxNewBeforeCessWithRelief(ti, fy){
+    if (ti <= 0) return { tax:0, rebateNote:"" };
+    let tax = 0, rebateLimit = 0;
+    let bands = [];
+
+    if (fy === 'fy24'){
+      // FY 2024-25 (AY 2025-26): 0–3:0%, 3–7:5%, 7–10:10%, 10–12:15%, 12–15:20%, 15+:30%
+      bands = [
+        [0, 300000, 0.00],
+        [300000, 700000, 0.05],
+        [700000, 1000000, 0.10],
+        [1000000, 1200000, 0.15],
+        [1200000, 1500000, 0.20],
+        [1500000, Infinity, 0.30],
+      ];
+      rebateLimit = 700000;
+    } else {
+      // FY 2025-26 (AY 2026-27): 0–4:0%, 4–8:5%, 8–12:10%, 12–16:15%, 16–20:20%, 20–24:25%, 24+:30%
+      // (Top slab kept at 30%. If you intend a different rate above ₹24L, please confirm.)
+      bands = [
+        [0, 400000, 0.00],
+        [400000, 800000, 0.05],
+        [800000, 1200000, 0.10],
+        [1200000, 1600000, 0.15],
+        [1600000, 2000000, 0.20],
+        [2000000, 2400000, 0.25],
+        [2400000, Infinity, 0.30],
+      ];
+      rebateLimit = 1200000;
+    }
+
+    for (const [a,b,r] of bands){
+      if (ti > a){
+        const amt = Math.min(ti,b) - a;
+        if (amt > 0) tax += amt * r;
+      }
+    }
+
+    // Apply rebate & marginal relief
+    let note = "";
+    if (ti <= rebateLimit){
+      note = "Rebate u/s 87A (new) applied → tax = 0";
+      tax = 0;
+    } else {
+      const cap = ti - rebateLimit; // marginal relief cap (before cess)
+      if (tax > cap){
+        tax = cap;
+        note = "Marginal relief applied (new regime)";
+      }
+    }
+    return { tax, rebateNote: note };
+  }
+
+  function cess(tax){ return tax * 0.04; }
+
+  function findAdditionalOldDeduction(grossIncome, newOther, targetTaxNewInclCess, isSalaried){
+    const stdOld = isSalaried ? 50000 : 0;
+    let lo = 0, hi = Math.max(grossIncome,0), ans = 0, iter=0;
+    while (iter++ < 60){
+      const mid = (lo+hi)/2;
+      const tiOld = Math.max(grossIncome - stdOld - newOther - mid, 0);
+      const tOld = taxOldBeforeCess(tiOld);
+      const tOldIncl = tOld + cess(tOld);
+      if (tOldIncl > targetTaxNewInclCess) {
+        lo = mid;
+      } else {
+        ans = mid;
+        hi = mid;
+      }
+      if (Math.abs(hi-lo) < 0.5) break;
+    }
+    return Math.max(0, Math.ceil(ans));
+  }
+
+  // Toggle standard deduction input based on salaried status
+  (function initSD(){
+    const chk = document.getElementById('isSalaried');
+    const stdEl = document.getElementById('stdDed');
+    const sync = ()=>{ if (chk.checked){ stdEl.value = 75000; stdEl.disabled = false; } else { stdEl.value = 0; stdEl.disabled = true; } };
+    chk.addEventListener('change', sync);
+    sync();
+  })();
+
+  document.getElementById('resetBtn').addEventListener('click', ()=>{
+    document.getElementById('fy').value = 'fy24';
+    document.getElementById('gross').value = '';
+    document.getElementById('newOtherDed').value = '0';
+    const chk = document.getElementById('isSalaried');
+    chk.checked = false; // default non-salaried on reset
+    const stdEl = document.getElementById('stdDed');
+    stdEl.value = 0; stdEl.disabled = true;
+    ['tiNew','taxNew','newRebateNote','minDedOld','tiOld','taxOld','sdNote'].forEach(id=>document.getElementById(id).textContent='—');
+  });
+
+  document.getElementById('calcBtn').addEventListener('click', ()=>{
+    const fy = document.getElementById('fy').value;
+    const gross = Number(document.getElementById('gross').value || 0);
+    const isSalaried = document.getElementById('isSalaried').checked;
+    let stdNew = isSalaried ? 75000 : 0;
+    const newOther = Number(document.getElementById('newOtherDed').value || 0);
+    if (gross < 0 || stdNew < 0 || newOther < 0){
+      alert("Inputs cannot be negative."); return;
+    }
+    if (stdNew + newOther > gross){
+      alert("Total new-regime deductions exceed Gross Income."); return;
+    }
+    const tiNew = Math.max(gross - stdNew - newOther, 0);
+    const { tax: taxNewBefore, rebateNote } = taxNewBeforeCessWithRelief(tiNew, fy);
+    const taxNewIncl = taxNewBefore + cess(taxNewBefore);
+    const addlDed = findAdditionalOldDeduction(gross, newOther, taxNewIncl, isSalaried);
+    const stdOld = isSalaried ? 50000 : 0;
+    const tiOld = Math.max(gross - stdOld - newOther - addlDed, 0);
+    const tOldBefore = taxOldBeforeCess(tiOld);
+    const tOldIncl = tOldBefore + cess(tOldBefore);
+    document.getElementById('tiNew').textContent = "₹ " + fmt(Math.round(tiNew));
+    document.getElementById('taxNew').textContent = "₹ " + fmt(Math.round(taxNewIncl));
+    document.getElementById('newRebateNote').textContent = rebateNote;
+    document.getElementById('minDedOld').textContent = "₹ " + fmt(addlDed);
+    document.getElementById('tiOld').textContent = "₹ " + fmt(Math.round(tiOld));
+    document.getElementById('taxOld').textContent = "₹ " + fmt(Math.round(tOldIncl));
+    document.getElementById('sdNote').textContent = "Standard deduction applied — New: ₹ " + fmt(stdNew) + " | Old: ₹ " + fmt(stdOld);
+  });
+})();
+</script>
+</body>
+</html>
